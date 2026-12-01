@@ -1,0 +1,23 @@
+name: AgapNet collector cron
+
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger collection
+        env:
+          AGAPNET_URL: ${{ secrets.AGAPNET_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$AGAPNET_URL"
+          test -n "$CRON_SECRET"
+          curl --fail-with-body --silent --show-error --location \
+            -X POST "$AGAPNET_URL/api/cron/collect" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Accept: application/json"
