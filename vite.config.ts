@@ -7,6 +7,7 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   const syncIntervalMs = Number(process.env.SYNC_INTERVAL_MS || 30000);
   return {
+    base: process.env.VITE_BASE_PATH || '/',
     define: {
       __SYNC_INTERVAL_MS__: JSON.stringify(
         Number.isFinite(syncIntervalMs) && syncIntervalMs >= 5000 ? syncIntervalMs : 30000,
