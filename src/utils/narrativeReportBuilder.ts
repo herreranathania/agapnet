@@ -128,6 +128,12 @@ export function formatPdfReportTitle(city: string, isoDate: string): string {
   return `${citySlug}_${monthName}_${dayLabel}_${yearLabel}`;
 }
 
+function getNarrativeRecordedDate(report: NarrativeReport, data: SheetSyncPayload): string {
+  const eventId = report.trigger.match(/EVENTS-\d+/i)?.[0]?.toUpperCase();
+  const raw = eventId ? data.tabs.Raw_Events.find((event) => event.eventId.toUpperCase() === eventId) : undefined;
+  return formatSheetDatePht(raw?.datePht ?? '') || formatSheetDatePht(report.publishedDate) || report.publishedDate;
+}
+
 function detectCityFromReport(report: NarrativeReport): string {
   const haystack = `${report.title} ${report.scopeWindow}`.toLowerCase();
   const matchedCities = KNOWN_NCR_CITIES.filter((c) => haystack.includes(c.toLowerCase()));
@@ -524,9 +530,10 @@ export function buildEnrichedNarrativeReports(data: SheetSyncPayload): EnrichedN
   // 2. Consolidate authored / auto-collected rows by unique region/date filename.
   for (const primary of data.tabs['Narrative Reports']) {
     const cityScope = detectCityFromReport(primary);
-    const pdfTitle = formatPdfReportTitle(cityScope, primary.publishedDate);
+    const recordedDate = getNarrativeRecordedDate(primary, data);
+    const pdfTitle = formatPdfReportTitle(cityScope, recordedDate);
     if (byPdfTitle.has(pdfTitle)) continue;
-    const { monthName, dayLabel, yearLabel, ym, isoNormalized } = extractDateParts(primary.publishedDate);
+    const { monthName, dayLabel, yearLabel, ym, isoNormalized } = extractDateParts(recordedDate);
     const scopedOutputs = data.tabs.Outputs.filter((o) => {
       const dateMatch = formatSheetDatePht(o.datePht).startsWith(ym);
       const cityMatch = cityScope === 'NCR' || o.city === cityScope;

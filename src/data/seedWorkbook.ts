@@ -12,7 +12,7 @@ export const SEED_WORKBOOK: SheetSyncPayload = {
       {
         id: 'kpi-total-records',
         label: 'Total Active Records',
-        value: 171,
+        value: 174,
         unit: 'records',
         detail: '64 source reports · 82 probe observations · 25 network measurements',
         category: 'Volume',
@@ -639,7 +639,7 @@ export const SEED_WORKBOOK: SheetSyncPayload = {
         affectedRange: 'Source_Verification!A:AN',
         actionType: 'Standardization',
         analyst: 'Herrera',
-        decision: 'Unified eight-check verification formula across all 171 retained records',
+        decision: 'Unified eight-check verification formula across all 174 retained records',
         rationale: 'Removed redundant Data_Verification tab; preserved 46 prior audit statuses in Cleaning_Log!A146:I194.',
       },
       {
@@ -743,12 +743,12 @@ export const SEED_WORKBOOK: SheetSyncPayload = {
     'Narrative Reports': [
       {
         reportId: 'NR-004',
-        title: 'Multi-Source Verification & Universal Eight-Check Audit (171 Retained Records)',
+        title: 'Multi-Source Verification & Universal Eight-Check Audit (174 Retained Records)',
         publishedDate: '2026-11-12',
         authorLead: 'Herrera, Solero, Fetalcorin, Dela Cruz',
         scopeWindow: '2026-05-11 to 2026-11-06 PHT',
         category: 'Verification Safeguard',
-        summary: 'All 171 active records (64 source reports, 82 probe observations, 25 network measurements) flow through a single universal Source_Verification engine (A:AN) and eight helper gates (AT:BA). Positive classifications indicate claim-specific evidence support only and do not imply citywide ground truth.',
+        summary: 'All 174 active records (64 source reports, 82 probe observations, 25 network measurements) flow through a single universal Source_Verification engine (A:AN) and eight helper gates (AT:BA). Positive classifications indicate claim-specific evidence support only and do not imply citywide ground truth.',
         keyFindings: [
           '9 events satisfied all 8 verification checks with independent BGP/Telescope or probe corroboration (Project-rule supported).',
           'Geographic safeguards preserve Novaliches City and Manila City / Project 4-Cubao ambiguities rather than guessing city allocation.',

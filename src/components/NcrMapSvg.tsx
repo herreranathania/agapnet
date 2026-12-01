@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CityIspBreakdown } from '../utils/sheetParser';
+import { ViewportTooltip } from './ViewportTooltip';
 
 interface NcrMapSvgProps {
   cityBreakdown: CityIspBreakdown[];
@@ -216,13 +217,7 @@ export function NcrMapSvg({ cityBreakdown, selectedCity, onSelectCity }: NcrMapS
         <span className="ml-auto font-mono tracking-tight">N ↑</span>
       </div>
 
-      {hovered && (
-        <div className="absolute right-3 top-10 z-20 min-w-[150px] rounded-lg border border-[#DCE3D7] bg-white px-3 py-2 shadow-[0_6px_18px_rgba(22,48,34,0.12)] pointer-events-none">
-          <div className="text-xs font-bold text-[#163022]">{hovered.city}</div>
-          <div className="mt-1 text-[11px] text-[#5A6B5E]">Reports: <strong>{hovered.count}</strong></div>
-          <div className="text-[11px] text-[#5A6B5E]">Share: <strong>{hovered.sharePct}%</strong></div>
-        </div>
-      )}
+      <ViewportTooltip open={Boolean(hovered)} onDismiss={() => setHovered(null)}><div className="text-xs font-bold text-[#163022]">{hovered?.city}</div><div className="mt-1 text-[11px] text-[#5A6B5E]">Reports: <strong>{hovered?.count}</strong></div><div className="text-[11px] text-[#5A6B5E]">Share: <strong>{hovered?.sharePct}%</strong></div></ViewportTooltip>
 
       <svg
         viewBox="42 12 215 294"
@@ -253,8 +248,9 @@ export function NcrMapSvg({ cityBreakdown, selectedCity, onSelectCity }: NcrMapS
           return (
             <g
               key={region.canonicalKey}
-              onMouseEnter={() => setHovered({ city: targetCity, count, sharePct: cityBreakdown.reduce((sum, row) => sum + row.total, 0) ? Number(((count / cityBreakdown.reduce((sum, row) => sum + row.total, 0)) * 100).toFixed(1)) : 0 })}
-              onMouseLeave={() => setHovered(null)}
+              onPointerEnter={() => setHovered({ city: targetCity, count, sharePct: cityBreakdown.reduce((sum, row) => sum + row.total, 0) ? Number(((count / cityBreakdown.reduce((sum, row) => sum + row.total, 0)) * 100).toFixed(1)) : 0 })}
+              onPointerLeave={() => setHovered(null)}
+              onPointerDown={() => setHovered({ city: targetCity, count, sharePct: cityBreakdown.reduce((sum, row) => sum + row.total, 0) ? Number(((count / cityBreakdown.reduce((sum, row) => sum + row.total, 0)) * 100).toFixed(1)) : 0 })
               onClick={() => {
                 if (!clickable) return;
                 onSelectCity(isSelected ? 'All' : targetCity);

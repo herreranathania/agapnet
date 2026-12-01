@@ -23,3 +23,7 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+
+/* Root-level floating UI is rendered through ViewportTooltip; never clip it in cards. */
+[data-tooltip-root], [role="status"] { max-width: 90vw; }

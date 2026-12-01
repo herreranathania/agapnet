@@ -11,6 +11,7 @@ import {
   type TimelinePoint,
 } from '../utils/sheetParser';
 import { NcrMapSvg } from './NcrMapSvg';
+import { ViewportTooltip } from './ViewportTooltip';
 
 const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -719,8 +720,8 @@ function CityVerticalBarChart({
                 <button
                   key={item.city}
                   type="button"
-                  onMouseEnter={() => setHoveredCity({ city: item.city, count: item.total, sharePct: totalReports ? Number(((item.total / totalReports) * 100).toFixed(1)) : 0 })}
-                  onMouseLeave={() => setHoveredCity(null)}
+                  onPointerEnter={() => setHoveredCity({ city: item.city, count: item.total, sharePct: totalReports ? Number(((item.total / totalReports) * 100).toFixed(1)) : 0 })}
+                  onPointerLeave={() => setHoveredCity(null)}
                   onClick={() => onSelectCity(selectedCity === item.city ? 'All' : item.city)}
                   className="flex-1 max-w-[56px] h-full flex flex-col items-center justify-end gap-1 group cursor-pointer"
                 >
@@ -742,7 +743,7 @@ function CityVerticalBarChart({
         </div>
       </div>
 
-      {hoveredCity && <div className="absolute right-2 top-1 z-20 min-w-[145px] rounded-lg border border-[#DCE3D7] bg-white px-3 py-2 shadow-[0_6px_18px_rgba(22,48,34,0.12)] pointer-events-none"><div className="text-xs font-bold text-[#163022]">{hoveredCity.city}</div><div className="mt-1 text-[11px] text-[#5A6B5E]">Reports: <strong>{hoveredCity.count}</strong></div><div className="text-[11px] text-[#5A6B5E]">Share: <strong>{hoveredCity.sharePct}%</strong></div></div>}
+      <ViewportTooltip open={Boolean(hoveredCity)} onDismiss={() => setHoveredCity(null)}><div className="text-xs font-bold text-[#163022]">{hoveredCity?.city}</div><div className="mt-1 text-[11px] text-[#5A6B5E]">Reports: <strong>{hoveredCity?.count}</strong></div><div className="text-[11px] text-[#5A6B5E]">Share: <strong>{hoveredCity?.sharePct}%</strong></div></ViewportTooltip>
 
       {/* X-Axis city labels */}
       <div className="flex gap-3 mt-2">
@@ -803,7 +804,7 @@ function IspHorizontalBarChart({
               <button
                 key={row.isp}
                 type="button"
-                onMouseEnter={() => setHoveredIsp({ isp: row.isp, count: row.count, sharePct: totalReports ? Number(((row.count / totalReports) * 100).toFixed(1)) : 0 })}
+                onPointerEnter={() => setHoveredIsp({ isp: row.isp, count: row.count, sharePct: totalReports ? Number(((row.count / totalReports) * 100).toFixed(1)) : 0 })}
                 onMouseLeave={() => setHoveredIsp(null)}
                 onClick={() => onSelectIsp(row.isp)}
                 className="w-full text-left group cursor-pointer"
@@ -831,7 +832,7 @@ function IspHorizontalBarChart({
           })}
         </div>
 
-        {hoveredIsp && <div className="absolute right-2 top-0 z-20 min-w-[145px] rounded-lg border border-[#DCE3D7] bg-white px-3 py-2 shadow-[0_6px_18px_rgba(22,48,34,0.12)] pointer-events-none"><div className="text-xs font-bold text-[#163022]">{hoveredIsp.isp}</div><div className="mt-1 text-[11px] text-[#5A6B5E]">Reports: <strong>{hoveredIsp.count}</strong></div><div className="text-[11px] text-[#5A6B5E]">Share: <strong>{hoveredIsp.sharePct}%</strong></div></div>}
+        <ViewportTooltip open={Boolean(hoveredIsp)} onDismiss={() => setHoveredIsp(null)}><div className="text-xs font-bold text-[#163022]">{hoveredIsp?.isp}</div><div className="mt-1 text-[11px] text-[#5A6B5E]">Reports: <strong>{hoveredIsp?.count}</strong></div><div className="text-[11px] text-[#5A6B5E]">Share: <strong>{hoveredIsp?.sharePct}%</strong></div></ViewportTooltip>
 
         {/* Bottom X-axis ticks */}
         <div className="grid grid-cols-[76px_1fr_32px] gap-3 mt-3">
@@ -945,7 +946,7 @@ function WeeklyLineChart({
           const showXLabel = idx === 0 || idx === points.length - 1 || idx % labelStride === 0;
           const shouldShowValue = showPointValues && (points.length <= 12 || idx === points.length - 1 || idx % labelStride === 0);
           return (
-            <g key={p.isoDate} onMouseEnter={() => setActiveIndex(idx)} onMouseLeave={() => setActiveIndex(null)}>
+            <g key={p.isoDate} onPointerEnter={() => setActiveIndex(idx)} onPointerLeave={() => setActiveIndex(null)} onPointerDown={() => setActiveIndex(idx)}>
               <title>{`${p.dateLabel}: ${p.count} (3-pt avg ${p.movingAvg})`}</title>
               {showXLabel && (
                 <line
@@ -990,7 +991,7 @@ function WeeklyLineChart({
           );
         })}
       </svg>
-      {activePoint && activeIndex !== null && <div className="pointer-events-none absolute top-1 z-20 min-w-[150px] -translate-x-1/2 rounded-lg border border-[#DCE3D7] bg-white px-3 py-2 shadow-[0_6px_18px_rgba(22,48,34,0.12)]" style={{ left: `${(getX(activeIndex) / width) * 100}%` }}><div className="text-xs font-bold text-[#163022]">{activePoint.dateLabel}</div><div className="mt-1 text-[11px] text-[#5A6B5E]">Reports: <strong>{activePoint.count}</strong></div><div className="text-[11px] text-[#5A6B5E]">3-pt Avg: <strong>{activePoint.movingAvg}</strong></div></div>}
+      <ViewportTooltip open={Boolean(activePoint)} onDismiss={() => setActiveIndex(null)}><div className="text-xs font-bold text-[#163022]">{activePoint?.dateLabel}</div><div className="mt-1 text-[11px] text-[#5A6B5E]">Reports: <strong>{activePoint?.count}</strong></div><div className="text-[11px] text-[#5A6B5E]">3-pt Avg: <strong>{activePoint?.movingAvg}</strong></div></ViewportTooltip>
     </div>
   );
 }
