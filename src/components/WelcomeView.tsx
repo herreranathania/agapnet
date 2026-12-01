@@ -5,6 +5,24 @@ import type { SheetSyncPayload } from '../types/workbook';
 import { getDistinctCities, isRegionalScope } from '../utils/sheetParser';
 
 const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export function AgapNetWhoWeAreLogo({ width = 460, height = 240 }: { width?: number; height?: number }) {
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 460 240" style={{ maxWidth: width, maxHeight: height, borderRadius: '18px', display: 'block' }} fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AgapNet Who We Are emblem">
+      <rect width="460" height="240" rx="18" fill="#F3E7CE" />
+      <path d="M0 172C120 140 340 140 460 172V240H0V172Z" fill="#CBD8C4" />
+      <rect x="84" y="108" width="52" height="98" rx="26" fill="#7E9B88" />
+      <rect x="324" y="108" width="52" height="98" rx="26" fill="#6D8C78" />
+      <rect x="184" y="38" width="92" height="168" rx="46" fill="#1F422D" />
+      <path d="M245 78C234 71 220 74 213 85C206 96 209 111 220 118C228 123 238 123 245 118" stroke="#F3E7CE" strokeWidth="4" strokeLinecap="round" />
+      <line x1="230" y1="98" x2="256" y2="72" stroke="#A7C4B0" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="230" cy="98" r="5" fill="#F3E7CE" />
+      <circle cx="256" cy="72" r="4" fill="#A7C4B0" />
+      <circle cx="110" cy="74" r="9" fill="#B7C9B8" />
+      <circle cx="350" cy="74" r="9" fill="#B7C9B8" />
+    </svg>
+  );
+}
+
 
 interface WelcomeViewProps {
   data: SheetSyncPayload;
@@ -339,28 +357,7 @@ export function WelcomeView({ data, onOpenDashboard, onOpenSidebar }: WelcomeVie
 
           <div className="md:col-span-6">
             <div className="bg-[#EFE6C8] rounded-2xl h-52 relative overflow-hidden border border-[#E2D6B2]">
-              {/* Soft organic ground curve */}
-              <svg
-                viewBox="0 0 400 200"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="w-full h-full"
-              >
-                <path
-                  d="M0,170 C90,120 280,105 400,175 L400,200 L0,200 Z"
-                  fill="#B4C6B4"
-                  opacity="0.7"
-                />
-                {/* Floating soft dots matching Figma illustration */}
-                <circle cx="215" cy="42" r="11" fill="#BDCCB9" />
-                <circle cx="290" cy="54" r="12" fill="#BDCCB9" />
-                {/* Left medium-short arch */}
-                <rect x="64" y="128" width="50" height="82" rx="25" fill="#7D9887" />
-                {/* Center tall deep green arch */}
-                <rect x="148" y="84" width="70" height="126" rx="35" fill="#1B432C" />
-                {/* Right medium arch */}
-                <rect x="276" y="106" width="58" height="104" rx="29" fill="#6F907B" />
-              </svg>
+              <AgapNetWhoWeAreLogo width={460} height={240} />
             </div>
           </div>
         </div>

@@ -187,7 +187,7 @@ export function OverviewView({ data }: OverviewViewProps) {
             onChange={(e) => setDateWindow(e.target.value as DateWindow)}
             className="bg-white border border-[#DCE3D7] rounded-lg px-3.5 py-2 text-xs font-medium text-[#163022] shadow-[0_1px_2px_rgba(22,48,34,0.03)] focus:outline-none focus:border-[#1B432C] cursor-pointer"
           >
-            <option value="all6m">2026-11-06 PHT to Last 6 months</option>
+            <option value="all6m">Last 6 months</option>
             <option value="30d">Last 30 days</option>
             <option value="7d">Last 7 days</option>
           </select>

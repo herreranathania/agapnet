@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { HelpCircle, Home, Info, LayoutGrid, Leaf, Mail, X } from 'lucide-react';
+import { HelpCircle, Home, Info, LayoutGrid, Mail, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 
 export type AppPage = 'home' | 'dashboard';
@@ -15,6 +15,20 @@ interface SidebarProps {
 }
 
 const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export function AgapNetSidebarMark({ size = 40 }: { size?: number }) {
+  return (
+    <div style={{ width: size, height: size, borderRadius: Math.round(size * 0.26), backgroundColor: '#F3E7CE', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <svg width={Math.round(size * 0.64)} height={Math.round(size * 0.64)} viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AgapNet sidebar logo">
+        <path d="M19.5 6.5C14.8 4.8 9.2 6.8 6.8 11.4C4.4 16 6.1 21.7 10.6 24.3" stroke="#1F422D" strokeWidth="2.3" strokeLinecap="round" />
+        <path d="M18.2 10.2C15.5 9.2 12.3 10.4 10.9 13C9.5 15.6 10.5 18.8 13.1 20.3" stroke="#4E7A5E" strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M15.5 15.5L22.5 8.5" stroke="#1F422D" strokeWidth="2.1" strokeLinecap="round" />
+        <circle cx="15.5" cy="15.5" r="2.5" fill="#1F422D" />
+        <circle cx="22.5" cy="8.5" r="2" fill="#4E7A5E" />
+      </svg>
+    </div>
+  );
+}
+
 
 export function Sidebar({
   isOpen,
@@ -121,7 +135,7 @@ export function Sidebar({
                 <div className="flex items-start justify-between gap-3 relative z-10">
                   <div className="flex items-center gap-3">
                     <div className="w-11 h-11 rounded-xl bg-[#EFE6C8] text-[#1F4A33] flex items-center justify-center shrink-0 shadow-xs">
-                      <Leaf className="w-5 h-5" aria-hidden="true" />
+                      <AgapNetSidebarMark size={44} />
                     </div>
                     <div>
                       <div className="text-[17px] font-bold tracking-tight leading-tight">AgapNet</div>

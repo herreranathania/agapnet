@@ -521,12 +521,11 @@ export function buildEnrichedNarrativeReports(data: SheetSyncPayload): EnrichedN
     });
   }
 
-  // 2. Preserve every authored / auto-collected Narrative Reports row as its own
-  // report card. Do not consolidate by filename: three source events can share the
-  // same city/date filename while remaining three distinct narrative reports.
-  for (const [rowIndex, primary] of data.tabs['Narrative Reports'].entries()) {
+  // 2. Consolidate authored / auto-collected rows by unique region/date filename.
+  for (const primary of data.tabs['Narrative Reports']) {
     const cityScope = detectCityFromReport(primary);
     const pdfTitle = formatPdfReportTitle(cityScope, primary.publishedDate);
+    if (byPdfTitle.has(pdfTitle)) continue;
     const { monthName, dayLabel, yearLabel, ym, isoNormalized } = extractDateParts(primary.publishedDate);
     const scopedOutputs = data.tabs.Outputs.filter((o) => {
       const dateMatch = formatSheetDatePht(o.datePht).startsWith(ym);
@@ -546,9 +545,9 @@ export function buildEnrichedNarrativeReports(data: SheetSyncPayload): EnrichedN
       'End-user in-home Wi-Fi router interference is separate from ISP access or backbone connectivity drops.',
       ...primary.limitations.filter((l) => Boolean(l?.trim()) && !isWorkbookMetaJargon(l)),
     ])).slice(0, 4);
-    byPdfTitle.set(`${pdfTitle}#${rowIndex}`, {
+    byPdfTitle.set(pdfTitle, {
       ...primary,
-      reportId: `SHEET-${pdfTitle.toUpperCase()}-${rowIndex + 1}`,
+      reportId: `SHEET-${pdfTitle.toUpperCase()}`,
       title: `${scopeLabel} ISP Service Problems & Connectivity Assessment — ${monthName} ${dayLabel}, ${yearLabel}`,
       publishedDate: isoNormalized,
       authorLead: 'AgapNet NCR ISP & Service Quality Monitoring',
