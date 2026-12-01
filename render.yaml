@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: agapnet
+    env: node
+    plan: starter
+    buildCommand: npm install --legacy-peer-deps && npm run build
+    startCommand: NODE_ENV=production npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CRON_SECRET
+        sync: false
+      - key: SHEET_WRITE_URL
+        sync: false
+      - key: VITE_SHEET_SYNC_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+      - key: SYNC_INTERVAL_MS
+        value: "30000"
+      - key: COLLECT_INTERVAL_MS
+        value: "200000"
