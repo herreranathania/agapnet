@@ -975,14 +975,17 @@ function formatSyncReportPdfTitle(city: string, isoDate: string): string {
     'November',
     'December',
   ];
+  const normalizedCity = city.trim().toLowerCase();
+  const isMetroManila = normalizedCity.includes('metro manila') || normalizedCity.includes('ncr');
   const cleanedCity = city
     .trim()
     .replace(/ñ/g, 'n')
     .replace(/Ñ/g, 'N')
     .replace(/[^a-zA-Z0-9\s-]/g, '')
     .replace(/\s+/g, '_');
-  const citySlug =
-    !cleanedCity || cleanedCity.toLowerCase().includes('regional') ? 'NCR' : cleanedCity;
+  const citySlug = isMetroManila || !cleanedCity || normalizedCity.includes('regional')
+    ? 'Metro_Manila'
+    : cleanedCity;
   const dateNorm = formatSheetDatePht(isoDate) || toPhtParts(new Date()).datePht;
   const match = dateNorm.match(/^(\d{4})-(\d{2})-(\d{2})/);
   const year = match ? match[1] : '2026';
