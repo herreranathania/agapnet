@@ -152,6 +152,73 @@ function getGeminiClient(): GoogleGenAI | null {
   });
 }
 
+function extractWebCandidatesDeterministically(
+  source: SourceLogEntry,
+  readableText: string,
+): CollectedCandidate[] {
+  if (!readableText || readableText.length < 80) return [];
+  const text = readableText.replace(/\s+/g, ' ').trim();
+  const dateMatch = text.match(/\b(20\d{2})[-/](0?[1-9]|1[0-2])[-/](0?[1-9]|[12]\d|3[01])\b/);
+  if (!dateMatch) return [];
+  const datePht = `${dateMatch[1]}-${dateMatch[2].padStart(2, '0')}-${dateMatch[3].padStart(2, '0')}`;
+  const lower = text.toLowerCase();
+  const isps: Array<{ name: IspName; terms: string[] }> = [
+    { name: 'PLDT', terms: ['pldt', 'smart broadband'] },
+    { name: 'Globe', terms: ['globe at home', 'globe telecom', 'globe'] },
+    { name: 'Converge', terms: ['converge ict', 'converge'] },
+  ];
+  const isp = isps.find((candidate) => candidate.terms.some((term) => lower.includes(term)))?.name;
+  if (!isp) return [];
+  const city = NCR_CITIES.find((candidate) => lower.includes(candidate.toLowerCase()))
+    ?? (/\b(ncr|metro manila|national capital region)\b/i.test(text) ? 'NCR Regional' : null);
+  if (!city) return [];
+  const restoration = /restor(ed|ation)|services? (are )?back|normaliz(ed|ing)/i.test(text);
+  const latency = /latency|packet loss|slow|intermit|degrad(ed|ation)/i.test(text);
+  const outage = /outage|no internet|service interruption|unavailable|down/i.test(text);
+  const symptomCategory = restoration
+    ? 'Restoration Notice'
+    : outage
+      ? 'Complete Outage'
+      : latency
+        ? 'Slow / Intermittent'
+        : 'Unspecified';
+  if (!restoration && !outage && !latency) return [];
+  const sentence = text.split(/(?<=[.!?])\s+/).find((part) => {
+    const partLower = part.toLowerCase();
+    return partLower.includes(isp.toLowerCase()) && (
+      /outage|internet|service|latency|packet|slow|intermit|restor/i.test(partLower)
+    );
+  }) ?? text.slice(0, 360);
+  const sourceProfile: SourceProfile = source.platform === 'News'
+    ? 'NEWS_REPORT'
+    : source.reliability === 'Official Provider'
+      ? 'PROVIDER_ADVISORY'
+      : 'USER_REPORT';
+  return [{
+    datePht,
+    timePht: 'Date Only',
+    isp,
+    ispRaw: isp,
+    areaRaw: city,
+    connectionType: 'Unspecified',
+    recordType: 'Source Report',
+    sourceId: source.sourceId,
+    sourceProfile,
+    sourceUrl: source.url,
+    symptomCategory,
+    symptomRaw: sentence.trim().slice(0, 500),
+    apPercent: null,
+    baselinePct: null,
+    cliffWindowMin: null,
+    persistenceMin: null,
+    consecutiveIntervals: null,
+    hasIodaAlert: false,
+    hasCorroboration: false,
+    timePrecisionOk: 'Unknown',
+    notes: 'Deterministic extraction fallback; grounded in fetched source text because GEMINI_API_KEY was unavailable.',
+  }];
+}
+
 async function extractWebCandidatesWithGemini(
   ai: GoogleGenAI,
   source: SourceLogEntry,
@@ -551,8 +618,10 @@ export class AutomatedCollectorService {
 
                 const html = (await resp.text()).slice(0, 200_000);
                 const readable = stripHtmlToReadableText(html, 12_000);
-                if (ai && readable.length >= 120) {
-                  const extracted = await extractWebCandidatesWithGemini(ai, perUrlSource, readable);
+                if (readable.length >= 120) {
+                  const extracted = ai
+                    ? await extractWebCandidatesWithGemini(ai, perUrlSource, readable)
+                    : extractWebCandidatesDeterministically(perUrlSource, readable);
                   collected.push(...extracted);
                 }
               } catch {
