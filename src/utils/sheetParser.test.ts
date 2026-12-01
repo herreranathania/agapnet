@@ -68,7 +68,7 @@ test('filterOutputs filters by ISP, severity, city, and search text', () => {
   });
   assert.equal(pldtQc.length, 1);
   assert.equal(pldtQc[0].eventId, 'EVENTS-001');
-  assert.equal(outputs.length, 171);
+  assert.equal(outputs.length, 174);
 });
 
 test('computeCityBreakdown and computeIspBreakdown calculate shares accurately', () => {
