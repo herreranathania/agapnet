@@ -620,7 +620,7 @@ export function filterEnrichedNarrativeReports(
 ): EnrichedNarrativeReport[] {
   return reports.filter((rep) => {
     if (cityFilter !== 'All Cities') {
-      const haystack = `${rep.cityScope} ${rep.title} ${rep.summary} ${rep.keyFindings.join(' ')}`.toLowerCase();
+      const haystack = `${rep.cityScope} ${rep.title} ${rep.pdfTitle}`.toLowerCase();
       if (!haystack.includes(cityFilter.toLowerCase())) return false;
     }
     if (monthFilter !== 'All Months' && rep.monthName !== monthFilter) {
