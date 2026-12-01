@@ -250,7 +250,7 @@ export function NcrMapSvg({ cityBreakdown, selectedCity, onSelectCity }: NcrMapS
               key={region.canonicalKey}
               onPointerEnter={() => setHovered({ city: targetCity, count, sharePct: cityBreakdown.reduce((sum, row) => sum + row.total, 0) ? Number(((count / cityBreakdown.reduce((sum, row) => sum + row.total, 0)) * 100).toFixed(1)) : 0 })}
               onPointerLeave={() => setHovered(null)}
-              onPointerDown={() => setHovered({ city: targetCity, count, sharePct: cityBreakdown.reduce((sum, row) => sum + row.total, 0) ? Number(((count / cityBreakdown.reduce((sum, row) => sum + row.total, 0)) * 100).toFixed(1)) : 0 })
+              onPointerDown={() => setHovered({ city: targetCity, count, sharePct: cityBreakdown.reduce((sum, row) => sum + row.total, 0) ? Number(((count / cityBreakdown.reduce((sum, row) => sum + row.total, 0)) * 100).toFixed(1)) : 0 })}
               onClick={() => {
                 if (!clickable) return;
                 onSelectCity(isSelected ? 'All' : targetCity);
