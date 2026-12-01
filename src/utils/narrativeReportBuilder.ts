@@ -129,7 +129,7 @@ export function formatPdfReportTitle(city: string, isoDate: string): string {
 }
 
 function getNarrativeRecordedDate(report: NarrativeReport, data: SheetSyncPayload): string {
-  const eventId = report.trigger.match(/EVENTS-\d+/i)?.[0]?.toUpperCase();
+  const eventId = `${report.title} ${report.scopeWindow} ${report.summary} ${report.keyFindings.join(' ')}`.match(/EVENTS-\d+/i)?.[0]?.toUpperCase();
   const raw = eventId ? data.tabs.Raw_Events.find((event) => event.eventId.toUpperCase() === eventId) : undefined;
   return formatSheetDatePht(raw?.datePht ?? '') || formatSheetDatePht(report.publishedDate) || report.publishedDate;
 }
