@@ -885,36 +885,29 @@ export function buildWorkbookRecordsFromCandidates(
   const newReports: NarrativeReport[] = [];
   if (newOutputs.length > 0) {
     const phtNow = toPhtParts(new Date(collectedAtIso));
-    const reportId = `NR-AUTO-${phtNow.datePht.replace(/-/g, '')}-${String(newOutputs.length).padStart(2, '0')}`;
-    const alreadyExists = existingWorkbook.tabs['Narrative Reports'].some((r) => r.reportId === reportId);
-    if (!alreadyExists) {
-      const ispList = Array.from(new Set(newOutputs.map((o) => o.isp))).join(', ');
-      const distinctCities = Array.from(new Set(newOutputs.map((o) => o.city)));
-      const cityList = distinctCities.join(', ');
-      const primaryScopeCity = distinctCities.length === 1 ? distinctCities[0] : 'NCR';
-      const severeCount = newOutputs.filter(
-        (o) => o.severityBand === 'Critical' || o.severityBand === 'Major',
-      ).length;
+    for (const output of newOutputs) {
+      const reportId = `NR-AUTO-${phtNow.datePht.replace(/-/g, '')}-${output.eventId}`;
+      const alreadyExists = existingWorkbook.tabs['Narrative Reports'].some((r) => r.reportId === reportId);
+      if (alreadyExists) continue;
+      const reachability = output.apPercent !== null ? `, reachability ${output.apPercent.toFixed(1)}%` : '';
       newReports.push({
         reportId,
-        title: `${primaryScopeCity} ISP Service Problems Update — ${ispList} (${newOutputs.length} Incident${newOutputs.length > 1 ? 's' : ''})`,
+        title: `${output.city} ISP Service Problem Report — ${output.isp} (${output.eventId})`,
         publishedDate: phtNow.datePht,
         authorLead: 'AgapNet NCR ISP & Service Quality Monitoring',
-        scopeWindow: `${phtNow.datePht} ${phtNow.timePht} (${primaryScopeCity})`,
-        category: severeCount > 0 ? 'Probing Extension' : 'Advisory Collection',
-        summary: `Active monitoring detected ${newOutputs.length} new internet service problem(s) affecting ${ispList} subscribers in ${cityList}${
-          severeCount > 0
-            ? `, including ${severeCount} Critical/Major connectivity drop(s) requiring immediate ISP review`
-            : ', highlighting localized service instability and advisory updates'
-        }.`,
-        keyFindings: newOutputs.slice(0, 3).map(
-          (o) =>
-            `${o.isp} in ${o.city} experienced ${o.symptomCategory} (${o.severityBand} severity${
-              o.apPercent !== null ? `, reachability ${o.apPercent.toFixed(1)}%` : ''
-            }; ${o.clusterFlag}).`,
-        ),
+        scopeWindow: `${phtNow.datePht} ${phtNow.timePht} (${output.city})`,
+        category: output.severityBand === 'Critical' || output.severityBand === 'Major'
+          ? 'Probing Extension'
+          : 'Advisory Collection',
+        summary: `${output.isp} in ${output.city} was recorded as ${output.symptomCategory} with ${output.severityBand} severity${reachability}. This report is linked to source event ${output.eventId} and is kept separate so each newly collected incident has its own narrative record.`,
+        keyFindings: [
+          `${output.isp} — ${output.city}: ${output.symptomCategory}.`,
+          `Evidence status: ${output.clusterFlag}.`,
+          `Event ID: ${output.eventId}.`,
+        ],
         limitations: [
-          'Incident summaries reflect publicly accessible ISP advisories and independent network probes; login-gated social posts are skipped cleanly.',
+          'Incident summaries reflect publicly accessible advisories and independent network probes; login-gated social posts are skipped cleanly.',
+          'The report does not treat a single observation as proof of a citywide outage without corroboration.',
         ],
       });
     }
