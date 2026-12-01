@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { CityIspBreakdown } from '../utils/sheetParser';
 
 interface NcrMapSvgProps {
@@ -179,6 +180,7 @@ const NCR_REGIONS: CityRegion[] = [
 ];
 
 export function NcrMapSvg({ cityBreakdown, selectedCity, onSelectCity }: NcrMapSvgProps) {
+  const [hovered, setHovered] = useState<{ city: string; count: number; sharePct: number } | null>(null);
   const countMap = new Map<string, { count: number; exactCity: string }>();
   for (const row of cityBreakdown) {
     const key = normalizeCityKey(row.city);
@@ -214,6 +216,14 @@ export function NcrMapSvg({ cityBreakdown, selectedCity, onSelectCity }: NcrMapS
         <span className="ml-auto font-mono tracking-tight">N ↑</span>
       </div>
 
+      {hovered && (
+        <div className="absolute right-3 top-10 z-20 min-w-[150px] rounded-lg border border-[#DCE3D7] bg-white px-3 py-2 shadow-[0_6px_18px_rgba(22,48,34,0.12)] pointer-events-none">
+          <div className="text-xs font-bold text-[#163022]">{hovered.city}</div>
+          <div className="mt-1 text-[11px] text-[#5A6B5E]">Reports: <strong>{hovered.count}</strong></div>
+          <div className="text-[11px] text-[#5A6B5E]">Share: <strong>{hovered.sharePct}%</strong></div>
+        </div>
+      )}
+
       <svg
         viewBox="42 12 215 294"
         className="w-full h-[250px] select-none"
@@ -243,6 +253,8 @@ export function NcrMapSvg({ cityBreakdown, selectedCity, onSelectCity }: NcrMapS
           return (
             <g
               key={region.canonicalKey}
+              onMouseEnter={() => setHovered({ city: targetCity, count, sharePct: cityBreakdown.reduce((sum, row) => sum + row.total, 0) ? Number(((count / cityBreakdown.reduce((sum, row) => sum + row.total, 0)) * 100).toFixed(1)) : 0 })}
+              onMouseLeave={() => setHovered(null)}
               onClick={() => {
                 if (!clickable) return;
                 onSelectCity(isSelected ? 'All' : targetCity);

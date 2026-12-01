@@ -521,90 +521,50 @@ export function buildEnrichedNarrativeReports(data: SheetSyncPayload): EnrichedN
     });
   }
 
-  // 2. Consolidate authored / auto-collected Narrative Reports rows under strict City_Month_Date_Year titles
-  const sheetReportsByTitle = new Map<string, NarrativeReport[]>();
-  for (const rep of data.tabs['Narrative Reports']) {
-    const cityScope = detectCityFromReport(rep);
-    const pdfTitle = formatPdfReportTitle(cityScope, rep.publishedDate);
-    const group = sheetReportsByTitle.get(pdfTitle) ?? [];
-    group.push(rep);
-    sheetReportsByTitle.set(pdfTitle, group);
-  }
-
-  for (const [pdfTitle, group] of sheetReportsByTitle.entries()) {
-    const sortedGroup = [...group].sort((a, b) =>
-      formatSheetDatePht(b.publishedDate).localeCompare(formatSheetDatePht(a.publishedDate)),
-    );
-    const primary = sortedGroup[0];
+  // 2. Preserve every authored / auto-collected Narrative Reports row as its own
+  // report card. Do not consolidate by filename: three source events can share the
+  // same city/date filename while remaining three distinct narrative reports.
+  for (const [rowIndex, primary] of data.tabs['Narrative Reports'].entries()) {
     const cityScope = detectCityFromReport(primary);
-    const { monthName, dayLabel, yearLabel, ym, isoNormalized } = extractDateParts(
-      primary.publishedDate,
-    );
-
-    const existing = byPdfTitle.get(pdfTitle);
+    const pdfTitle = formatPdfReportTitle(cityScope, primary.publishedDate);
+    const { monthName, dayLabel, yearLabel, ym, isoNormalized } = extractDateParts(primary.publishedDate);
     const scopedOutputs = data.tabs.Outputs.filter((o) => {
       const dateMatch = formatSheetDatePht(o.datePht).startsWith(ym);
       const cityMatch = cityScope === 'NCR' || o.city === cityScope;
       return cityMatch && (dateMatch || cityScope === 'NCR');
     });
-
     const analysis = buildMetricsAndNarrative(cityScope, scopedOutputs, data);
     const leadIsp = analysis.ispCounts.find((i) => i.count > 0)?.isp ?? 'major NCR ISPs';
     const leadSymptom = analysis.symptomCounts[0]
       ? describeSymptomHuman(analysis.symptomCounts[0].symptom)
       : 'broadband connectivity issues';
     const scopeLabel = cityScope === 'NCR' ? 'National Capital Region (NCR)' : cityScope;
-
-    // Preserve substantive ISP/city findings from sheet reports while filtering out purely internal spreadsheet-formula notes
-    const substantiveSheetFindings = sortedGroup
-      .flatMap((r) => r.keyFindings)
-      .filter((f) => Boolean(f?.trim()) && !isWorkbookMetaJargon(f));
-
-    const mergedFindings = Array.from(
-      new Set([...analysis.observations, ...substantiveSheetFindings]),
-    ).slice(0, 6);
-
-    const substantiveSheetLimitations = sortedGroup
-      .flatMap((r) => r.limitations)
-      .filter((l) => Boolean(l?.trim()) && !isWorkbookMetaJargon(l));
-
-    const mergedLimitations = Array.from(
-      new Set([
-        'Findings combine official ISP service advisories, public subscriber reports, and independent IODA / RIPE Atlas network probing across NCR cities.',
-        'End-user in-home Wi-Fi router interference is separate from ISP access or backbone connectivity drops.',
-        ...substantiveSheetLimitations,
-      ]),
-    ).slice(0, 4);
-
-    const isAutoCollectedOrCustomIspSummary =
-      Boolean(primary.summary) && !isWorkbookMetaJargon(primary.summary) && cityScope !== 'NCR';
-
-    const ispFocusedSummary = isAutoCollectedOrCustomIspSummary
-      ? primary.summary
-      : `As of ${monthName} ${dayLabel}, ${yearLabel}, ${scopeLabel} recorded ${analysis.kpiMetrics.totalRecords} documented ISP service problem(s) across PLDT, Globe, and Converge—led by ${leadIsp} and characterized predominantly by ${leadSymptom}. ${
-          analysis.kpiMetrics.criticalOrMajorCount > 0
-            ? `${analysis.kpiMetrics.criticalOrMajorCount} Critical/Major connectivity drop(s) and ${analysis.kpiMetrics.clusterCandidates} recurring 7-day cluster(s) highlight priority areas where ISPs need proactive network remediation and clearer subscriber advisories.`
-            : `Targeted monitoring highlights priority corridors in ${scopeLabel} where proactive maintenance and transparent restoration timelines can reduce subscriber disruption.`
-        }`;
-
-    byPdfTitle.set(pdfTitle, {
+    const substantiveFindings = primary.keyFindings.filter((f) => Boolean(f?.trim()) && !isWorkbookMetaJargon(f));
+    const findings = Array.from(new Set([...analysis.observations, ...substantiveFindings])).slice(0, 6);
+    const limitations = Array.from(new Set([
+      'Findings combine official ISP service advisories, public subscriber notices, and independent IODA / RIPE Atlas network probing across NCR cities.',
+      'End-user in-home Wi-Fi router interference is separate from ISP access or backbone connectivity drops.',
+      ...primary.limitations.filter((l) => Boolean(l?.trim()) && !isWorkbookMetaJargon(l)),
+    ])).slice(0, 4);
+    byPdfTitle.set(`${pdfTitle}#${rowIndex}`, {
       ...primary,
-      title:
-        existing?.title ??
-        `${scopeLabel} ISP Service Problems & Connectivity Assessment — ${monthName} ${dayLabel}, ${yearLabel}`,
+      reportId: `SHEET-${pdfTitle.toUpperCase()}-${rowIndex + 1}`,
+      title: `${scopeLabel} ISP Service Problems & Connectivity Assessment — ${monthName} ${dayLabel}, ${yearLabel}`,
       publishedDate: isoNormalized,
       authorLead: 'AgapNet NCR ISP & Service Quality Monitoring',
-      scopeWindow: existing?.scopeWindow ?? `${monthName} ${dayLabel}, ${yearLabel} (${cityScope})`,
-      summary: existing ? `${existing.summary} ${ispFocusedSummary}` : ispFocusedSummary,
-      keyFindings: mergedFindings,
-      limitations: mergedLimitations,
+      scopeWindow: `${monthName} ${dayLabel}, ${yearLabel} (${cityScope})`,
+      summary: primary.summary && !isWorkbookMetaJargon(primary.summary)
+        ? primary.summary
+        : `As of ${monthName} ${dayLabel}, ${yearLabel}, ${scopeLabel} recorded ${analysis.kpiMetrics.totalRecords} documented ISP service problem(s) across NCR—led by ${leadIsp} and characterized predominantly by ${leadSymptom}. Targeted monitoring highlights priority corridors where proactive maintenance and transparent restoration timelines can reduce subscriber disruption.`,
+      keyFindings: findings,
+      limitations,
       pdfTitle,
       cityScope,
       monthName,
       dayLabel,
       yearLabel,
       ...analysis,
-      observations: mergedFindings,
+      observations: findings,
     });
   }
 

@@ -18,7 +18,7 @@ interface OverviewViewProps {
   data: SheetSyncPayload;
 }
 
-type DateWindow = 'all' | '30d' | '7d';
+type DateWindow = 'all6m' | '30d' | '7d';
 
 const ISP_OPTIONS: ('All' | IspName)[] = ['All', 'PLDT', 'Globe', 'Converge'];
 
@@ -32,7 +32,8 @@ function niceAxisMax(rawMax: number): number {
 }
 
 function getDateCutoff(outputs: OutputRecord[], windowKey: DateWindow): string | null {
-  if (windowKey === 'all' || outputs.length === 0) return null;
+  if (windowKey === 'all') return null;
+  if (windowKey === 'all6m') return '2026-05-11';
   const dates = outputs
     .map((o) => o.datePht)
     .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
@@ -49,7 +50,7 @@ function getDateCutoff(outputs: OutputRecord[], windowKey: DateWindow): string |
 export function OverviewView({ data }: OverviewViewProps) {
   const [selectedCity, setSelectedCity] = useState<string>('All');
   const [selectedIsp, setSelectedIsp] = useState<'All' | IspName>('All');
-  const [dateWindow, setDateWindow] = useState<DateWindow>('all');
+  const [dateWindow, setDateWindow] = useState<DateWindow>('all6m');
 
   const allOutputs = data.tabs.Outputs;
   const distinctCities = useMemo(
@@ -89,7 +90,7 @@ export function OverviewView({ data }: OverviewViewProps) {
   const ispBreakdown = useMemo(() => computeIspBreakdown(filteredOutputs), [filteredOutputs]);
   const timelineSeries = useMemo(() => computeTimelineSeries(filteredOutputs), [filteredOutputs]);
 
-  const isFiltered = selectedCity !== 'All' || selectedIsp !== 'All' || dateWindow !== 'all';
+  const isFiltered = selectedCity !== 'All' || selectedIsp !== 'All' || dateWindow !== 'all6m';
   const isCityOnlyState = selectedCity !== 'All' && selectedIsp === 'All';
   const isCityAndIspState = selectedCity !== 'All' && selectedIsp !== 'All';
 
@@ -105,7 +106,7 @@ export function OverviewView({ data }: OverviewViewProps) {
       ? 'Last 7 days'
       : dateWindow === '30d'
       ? 'Last 30 days'
-      : data.periodCovered;
+      : '2026-11-06 PHT to Last 6 months';
 
   // Live Verification / IODA / Cluster metrics from synced sheets for Summaries
   const matchingIds = useMemo(
@@ -140,7 +141,7 @@ export function OverviewView({ data }: OverviewViewProps) {
   const handleReset = () => {
     setSelectedCity('All');
     setSelectedIsp('All');
-    setDateWindow('all');
+    setDateWindow('all6m');
   };
 
   return (
@@ -186,7 +187,7 @@ export function OverviewView({ data }: OverviewViewProps) {
             onChange={(e) => setDateWindow(e.target.value as DateWindow)}
             className="bg-white border border-[#DCE3D7] rounded-lg px-3.5 py-2 text-xs font-medium text-[#163022] shadow-[0_1px_2px_rgba(22,48,34,0.03)] focus:outline-none focus:border-[#1B432C] cursor-pointer"
           >
-            <option value="all">{data.periodCovered}</option>
+            <option value="all6m">2026-11-06 PHT to Last 6 months</option>
             <option value="30d">Last 30 days</option>
             <option value="7d">Last 7 days</option>
           </select>
