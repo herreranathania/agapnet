@@ -32,7 +32,6 @@ function niceAxisMax(rawMax: number): number {
 }
 
 function getDateCutoff(outputs: OutputRecord[], windowKey: DateWindow): string | null {
-  if (windowKey === 'all') return null;
   if (windowKey === 'all6m') return '2026-05-11';
   const dates = outputs
     .map((o) => o.datePht)
