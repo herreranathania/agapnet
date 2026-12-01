@@ -106,7 +106,7 @@ export function OverviewView({ data }: OverviewViewProps) {
       ? 'Last 7 days'
       : dateWindow === '30d'
       ? 'Last 30 days'
-      : '2026-11-06 PHT to Last 6 months';
+      : 'Last 6 months';
 
   // Live Verification / IODA / Cluster metrics from synced sheets for Summaries
   const matchingIds = useMemo(
@@ -676,6 +676,9 @@ function CityVerticalBarChart({
   selectedCity: string;
   onSelectCity: (city: string) => void;
 }) {
+  const [hoveredCity, setHoveredCity] = useState<{ city: string; count: number; sharePct: number } | null>(null);
+  const totalReports = items.reduce((sum, item) => sum + item.total, 0);
+
   if (items.length === 0) {
     return (
       <div className="py-12 text-center text-xs text-[#6B7A6F]">
@@ -686,9 +689,8 @@ function CityVerticalBarChart({
 
   const maxAxis = niceAxisMax(Math.max(...items.map((i) => i.total)));
   const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => Math.round(maxAxis * t));
-
   return (
-    <div className="mt-6">
+    <div className="relative mt-6">
       <div className="flex gap-3">
         {/* Y-Axis Labels matching Figma */}
         <div className="h-44 flex flex-col-reverse justify-between text-[10px] tabular-nums text-[#7A887E] pr-1 pb-0.5 select-none">
@@ -718,6 +720,8 @@ function CityVerticalBarChart({
                 <button
                   key={item.city}
                   type="button"
+                  onMouseEnter={() => setHoveredCity({ city: item.city, count: item.total, sharePct: totalReports ? Number(((item.total / totalReports) * 100).toFixed(1)) : 0 })}
+                  onMouseLeave={() => setHoveredCity(null)}
                   onClick={() => onSelectCity(selectedCity === item.city ? 'All' : item.city)}
                   className="flex-1 max-w-[56px] h-full flex flex-col items-center justify-end gap-1 group cursor-pointer"
                 >
@@ -738,6 +742,8 @@ function CityVerticalBarChart({
           </div>
         </div>
       </div>
+
+      {hoveredCity && <div className="absolute right-2 top-1 z-20 min-w-[145px] rounded-lg border border-[#DCE3D7] bg-white px-3 py-2 shadow-[0_6px_18px_rgba(22,48,34,0.12)] pointer-events-none"><div className="text-xs font-bold text-[#163022]">{hoveredCity.city}</div><div className="mt-1 text-[11px] text-[#5A6B5E]">Reports: <strong>{hoveredCity.count}</strong></div><div className="text-[11px] text-[#5A6B5E]">Share: <strong>{hoveredCity.sharePct}%</strong></div></div>}
 
       {/* X-Axis city labels */}
       <div className="flex gap-3 mt-2">
@@ -769,9 +775,11 @@ function IspHorizontalBarChart({
 }) {
   const maxAxis = niceAxisMax(Math.max(1, ...items.map((i) => i.count)));
   const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => Math.round(maxAxis * t));
+  const [hoveredIsp, setHoveredIsp] = useState<{ isp: IspName; count: number; sharePct: number } | null>(null);
+  const totalReports = items.reduce((sum, item) => sum + item.count, 0);
 
   return (
-    <div className="mt-6">
+    <div className="relative mt-6">
       <div className="relative">
         {/* Vertical gridlines */}
         <div className="grid grid-cols-[76px_1fr_32px] gap-3">
@@ -796,6 +804,8 @@ function IspHorizontalBarChart({
               <button
                 key={row.isp}
                 type="button"
+                onMouseEnter={() => setHoveredIsp({ isp: row.isp, count: row.count, sharePct: totalReports ? Number(((row.count / totalReports) * 100).toFixed(1)) : 0 })}
+                onMouseLeave={() => setHoveredIsp(null)}
                 onClick={() => onSelectIsp(row.isp)}
                 className="w-full text-left group cursor-pointer"
               >
@@ -822,6 +832,8 @@ function IspHorizontalBarChart({
           })}
         </div>
 
+        {hoveredIsp && <div className="absolute right-2 top-0 z-20 min-w-[145px] rounded-lg border border-[#DCE3D7] bg-white px-3 py-2 shadow-[0_6px_18px_rgba(22,48,34,0.12)] pointer-events-none"><div className="text-xs font-bold text-[#163022]">{hoveredIsp.isp}</div><div className="mt-1 text-[11px] text-[#5A6B5E]">Reports: <strong>{hoveredIsp.count}</strong></div><div className="text-[11px] text-[#5A6B5E]">Share: <strong>{hoveredIsp.sharePct}%</strong></div></div>}
+
         {/* Bottom X-axis ticks */}
         <div className="grid grid-cols-[76px_1fr_32px] gap-3 mt-3">
           <div />
@@ -846,6 +858,9 @@ function WeeklyLineChart({
   showMovingAverage: boolean;
   showPointValues?: boolean;
 }) {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const activePoint = activeIndex === null ? null : points[activeIndex];
+
   if (points.length === 0) {
     return (
       <div className="py-12 text-center text-xs text-[#6B7A6F]">
@@ -881,9 +896,8 @@ function WeeklyLineChart({
 
   const ySteps = [0, 0.25, 0.5, 0.75, 1];
   const labelStride = points.length <= 10 ? 1 : Math.ceil(points.length / 8);
-
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="relative w-full overflow-x-auto">
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full min-w-[540px] h-52">
         {ySteps.map((t) => {
           const y = padTop + innerH * (1 - t);
@@ -910,6 +924,8 @@ function WeeklyLineChart({
           );
         })}
 
+        {activeIndex !== null && <line x1={getX(activeIndex)} y1={padTop} x2={getX(activeIndex)} y2={padTop + innerH} stroke="#7C9685" strokeWidth="1.25" strokeDasharray="4 4" pointerEvents="none" />}
+
         {showMovingAverage && points.length > 1 && (
           <path
             d={avgPath}
@@ -930,7 +946,7 @@ function WeeklyLineChart({
           const showXLabel = idx === 0 || idx === points.length - 1 || idx % labelStride === 0;
           const shouldShowValue = showPointValues && (points.length <= 12 || idx === points.length - 1 || idx % labelStride === 0);
           return (
-            <g key={p.isoDate}>
+            <g key={p.isoDate} onMouseEnter={() => setActiveIndex(idx)} onMouseLeave={() => setActiveIndex(null)}>
               <title>{`${p.dateLabel}: ${p.count} (3-pt avg ${p.movingAvg})`}</title>
               {showXLabel && (
                 <line
@@ -942,10 +958,11 @@ function WeeklyLineChart({
                   strokeWidth="1"
                 />
               )}
+              {activeIndex === idx && <circle cx={cx} cy={cy} r="7" fill="#FFFFFF" stroke="#1B432C" strokeWidth="2" />}
               <circle
                 cx={cx}
                 cy={cy}
-                r={points.length > 24 ? '2.5' : '3.5'}
+                r={activeIndex === idx ? '4' : points.length > 24 ? '2.5' : '3.5'}
                 fill="#1B432C"
                 stroke="#FFFFFF"
                 strokeWidth="1.25"
@@ -974,6 +991,7 @@ function WeeklyLineChart({
           );
         })}
       </svg>
+      {activePoint && activeIndex !== null && <div className="pointer-events-none absolute top-1 z-20 min-w-[150px] -translate-x-1/2 rounded-lg border border-[#DCE3D7] bg-white px-3 py-2 shadow-[0_6px_18px_rgba(22,48,34,0.12)]" style={{ left: `${(getX(activeIndex) / width) * 100}%` }}><div className="text-xs font-bold text-[#163022]">{activePoint.dateLabel}</div><div className="mt-1 text-[11px] text-[#5A6B5E]">Reports: <strong>{activePoint.count}</strong></div><div className="text-[11px] text-[#5A6B5E]">3-pt Avg: <strong>{activePoint.movingAvg}</strong></div></div>}
     </div>
   );
 }
